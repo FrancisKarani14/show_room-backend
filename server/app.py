@@ -23,18 +23,20 @@ class view_cars(Resource):
         )
         return response
     def post(self):
-        data = request.json()
+        data = request.get_json()
         new_car=Car(model=data["model"], make=data["make"], yom=data["yom"], price=data["price"], available=data["available"])
 
         db.session.add(new_car)
         db.session.commit()
+        return make_response({"msg": "Car created successfully"}, 201)
+
 api.add_resource(view_cars, "/cars")
 
 class Update_delete_cars(Resource):
-    def update(self, id):
-        car=Car.query.filter_by(id=id).first()
-        if not car:
-            return make_response({"msg":"car not found"},404)
+    def put(self, id):
+        car=Car.query.get_or_404(id)
+        # if not car:
+        #     return make_response({"msg":"car not found"},404)
         data=request.get_json()
         car.model=data["model"]
         car.make=data["make"]
@@ -42,11 +44,21 @@ class Update_delete_cars(Resource):
         car.price=data["price"]
         car.available=data["available"]
 
-        db.session.add(car)
+        # db.session.add(car)
         db.session.commit()
         return make_response({"msg":"Car updated successfully"}, 200)
     
+    def delete(self, id):
+        car =Car.query.filter_by(id=id).first()
+        if not car:
+            return make_response({"msg":"car not found"}, 404)
+        db.session.delete(car)
+        db.session.commit()
+        return make_response({"msg": "Car deleted successfully"}, 204)
+
+api.add_resource(Update_delete_cars,"/cars/<int:id>")
     
+
 
 
 if __name__=="__main__":
